@@ -1,0 +1,183 @@
+<?php
+/*
+|--------------------------------------------------------------------------
+| DEKHO TV LANDING PAGE - EDIT SETTINGS HERE
+|--------------------------------------------------------------------------
+| 1) Change the site name in $SITE_NAME.
+| 2) Set your app download/redirect URL in $APP_DOWNLOAD_URL.
+| 3) Change the logo file in $LOGO_IMAGE (upload it inside assets/).
+| 4) Change thumbnail images and captions in $VIDEO_CARDS below.
+| 5) Save this file as index.php and upload index.php + assets folder
+|    into your cPanel public_html folder.
+*/
+
+$SITE_NAME = "Dekho TV";
+$SITE_TAGLINE = "ফ্রি লাইভ টিভি ও সিনেমা";
+$LOGO_IMAGE = ""; // Example: "assets/my-logo.png" (leave blank for text logo)
+$APP_DOWNLOAD_URL = "https://example.com/app-download"; // <-- PUT YOUR APP DOWNLOAD PAGE LINK HERE
+
+// Edit card image and destination link here. Labels/durations are not overlaid on the photos.
+// If a card link is blank, it will use $APP_DOWNLOAD_URL.
+$VIDEO_CARDS = [
+    ["image"=>"assets/feature-main.jpg", "title"=>"নতুন গল্প", "link"=>""],
+    ["image"=>"assets/kitchen-story.jpg", "title"=>"রান্নাঘরের গল্প", "link"=>""],
+    ["image"=>"assets/door-story.jpg", "title"=>"দরজার ধারে", "link"=>""],
+    ["image"=>"assets/exclusive.jpg", "title"=>"এক্সক্লুসিভ", "link"=>""],
+    ["image"=>"assets/private.jpg", "title"=>"প্রাইভেট", "link"=>""],
+    ["image"=>"assets/daily-update.jpg", "title"=>"প্রতিদিন আপডেট", "link"=>""],
+];
+
+function e($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
+function card_link($card, $fallback) {
+    return !empty($card["link"]) ? $card["link"] : $fallback;
+}
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08070d">
+<title><?= e($SITE_NAME) ?> - <?= e($SITE_TAGLINE) ?></title>
+<style>
+:root{--bg:#08070d;--panel:#15131d;--panel2:#1a1722;--line:#302b39;--muted:#aaa6b4;--gold:#f4d477;--green:#13c96d;--green2:#07964d;--pink:#f14a9b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:#f8f6f8;font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(100% - 34px,680px);margin:auto}
+header{padding:28px 0 18px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:58px;height:58px;border-radius:17px;background:#11101a;display:grid;place-items:center;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain}
+.logo-fallback{font-size:34px;font-weight:900;line-height:1;background:linear-gradient(135deg,#4ce3b2,#bd35f5);color:transparent;background-clip:text}
+.brand-name{font-size:25px;font-weight:850;line-height:1.2}
+.tagline{font-size:16px;color:#aaa6b4;margin-top:3px}
+.age{margin-left:auto;border:1px solid #a73568;color:#ffb7d6;background:#25101e;padding:11px 19px;border-radius:30px;font-weight:800}
+.hero{padding:16px 0 26px}
+.pill{display:inline-block;border:1px solid #6b5a2c;background:#211d15;color:#f4dc9b;border-radius:30px;padding:9px 17px;font-weight:800;font-size:15px}
+h1{font-size:clamp(31px,7vw,48px);line-height:1.22;letter-spacing:-.8px;margin:24px 0 17px;font-weight:900}
+.gold{color:var(--gold)}
+.lead{font-size:19px;line-height:1.85;color:var(--muted);margin:0 0 28px}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;border-radius:50px;background:linear-gradient(180deg,#2be184,#08a957);color:#042b19;font-size:23px;font-weight:900;box-shadow:0 10px 28px #04b95a2c;border:1px solid #3ce89a}
+.btn.secondary{margin-top:18px;background:transparent;color:#f7f3f6;border:1px solid #39343f;box-shadow:none}
+.play{font-size:20px}
+.stats-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:27px 0 30px}
+.stats-pills span{border:1px solid #37313c;border-radius:40px;background:#15131b;text-align:center;padding:12px 5px;color:#f4dfa1;font-weight:800;font-size:17px}
+.feature{position:relative;display:block;overflow:hidden;border-radius:30px;border:1px solid #34303b;background:#16131d;aspect-ratio:1.86}
+.feature img,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.feature:after,.thumb:after,.content-card:after{display:none}
+.small-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.thumb{position:relative;display:block;overflow:hidden;border-radius:26px;border:1px solid #34303b;aspect-ratio:.78;background:#15131d}
+.thumb .caption{position:absolute;z-index:2;left:14px;right:10px;bottom:15px;font-size:17px;font-weight:900;line-height:1.35}
+.ticker{margin:32px calc((100vw - min(100vw - 34px,680px))/ -2) 42px;padding:17px 20px;border-top:1px solid #302b39;border-bottom:1px solid #302b39;white-space:nowrap;overflow:hidden;color:#aaa6b4;font-size:16px}
+.ticker b{color:var(--pink);padding:0 10px}
+section{padding:12px 0 25px}
+.kicker{color:var(--gold);font-size:17px;font-weight:900;margin-bottom:8px}
+h2{font-size:clamp(27px,6vw,36px);line-height:1.3;margin:0 0 12px;font-weight:900}
+.section-lead{font-size:18px;line-height:1.8;color:var(--muted);margin:0 0 25px}
+.statbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:linear-gradient(120deg,#211522,#171420);border:1px solid #3a3340;border-radius:30px;padding:28px 25px;margin:20px 0}
+.stat strong{display:block;color:#ffe69a;font-size:clamp(34px,8vw,54px);line-height:1.1}
+.stat span{color:#aaa6b4;font-size:16px}
+.info-card,.step{background:var(--panel);border:1px solid var(--line);border-radius:27px;padding:23px 24px;margin:17px 0}
+.info-card h3,.step h3{font-size:21px;margin:0 0 8px}
+.info-card p,.step p{font-size:17px;line-height:1.75;color:var(--muted);margin:0}
+.content-list{display:grid;gap:20px}
+.content-card{display:block;position:relative;overflow:hidden;border-radius:28px;border:1px solid #393340;aspect-ratio:1.42;background:#17141e}
+.content-card img{width:100%;height:100%;object-fit:cover;display:block}
+.content-card:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.step{display:flex;gap:22px;align-items:flex-start}
+.step-num{font-size:31px;font-weight:950;color:var(--gold);line-height:1}
+.cta{margin:28px 0 85px;padding:35px 25px;text-align:center;border-radius:34px;border:1px solid #48404a;background:radial-gradient(ellipse at top,#34252b,#17141c 70%);box-shadow:0 15px 35px #0005}
+.cta .small{color:#aaa6b4;font-weight:800}
+.cta h2{margin:12px 0}
+.cta p{color:var(--muted);font-size:19px;line-height:1.7;margin:0 0 25px}
+.bottom-bar{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:12px 17px 20px;background:linear-gradient(transparent,#08070df5 30%);pointer-events:none}
+.bottom-bar a{pointer-events:auto;max-width:680px;margin:auto;min-height:68px}
+footer{text-align:center;color:#827d8b;padding:0 0 100px;font-size:14px}
+@media(min-width:700px){.wrap{width:min(100% - 48px,680px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo">
+      <?php if($LOGO_IMAGE): ?><img src="<?= e($LOGO_IMAGE) ?>" alt="<?= e($SITE_NAME) ?> logo"><?php else: ?><span class="logo-fallback">S›</span><?php endif; ?>
+    </div>
+    <div><div class="brand-name"><?= e($SITE_NAME) ?></div><div class="tagline"><?= e($SITE_TAGLINE) ?></div></div>
+    <div class="age">১৮+</div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <span class="pill">বাংলাদেশের ফ্রি স্ট্রিমিং</span>
+  <h1>লাইভ নাটক, সিনেমা ও শর্ট ভিডিও। <span class="gold">সবই ফ্রি।</span></h1>
+  <p class="lead">প্রেম, রহস্য আর এক্সক্লুসিভ গল্প। পরিষ্কার এইচডিতে দেখুন, যখন খুশি। প্রতিদিন নতুন ভিডিও যোগ হয়।</p>
+  <a class="btn" href="<?= e($APP_DOWNLOAD_URL) ?>"><span class="play">▶</span> এখনই দেখুন</a>
+  <a class="btn secondary" href="#features">ভেতরে কী আছে</a>
+
+  <div class="stats-pills"><span>ফ্রি</span><span>১৮+</span><span>এইচডি</span></div>
+
+  <?php $main = $VIDEO_CARDS[0]; ?>
+  <a class="feature" href="<?= e(card_link($main,$APP_DOWNLOAD_URL)) ?>">
+    <img src="<?= e($main["image"]) ?>" alt="<?= e($main["title"]) ?>">
+  </a>
+  <div class="small-grid">
+    <?php foreach(array_slice($VIDEO_CARDS,1,2) as $card): ?>
+    <a class="thumb" href="<?= e(card_link($card,$APP_DOWNLOAD_URL)) ?>">
+      <img src="<?= e($card["image"]) ?>" alt="<?= e($card["title"]) ?>">
+    </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<div class="ticker"><b>●</b> আনলিমিটেড স্ট্রিমিং <b>●</b> প্রাইভেট মোড <b>●</b> প্রতিদিন আপডেট <b>●</b> এইচডি ভিডিও</div>
+
+<section id="features">
+  <div class="kicker">নতুন দর্শক</div>
+  <h2>এক জায়গায় সব দেখা</h2>
+  <p class="section-lead">চ্যানেল, সিনেমা আর শর্ট ভিডিও। সাবস্ক্রিপশন নেই।</p>
+  <div class="statbox">
+    <div class="stat"><strong>১০০০+</strong><span>ভিডিও ও নাটক</span></div>
+    <div class="stat"><strong>১৮+</strong><span>প্রাপ্তবয়স্কদের জন্য</span></div>
+  </div>
+  <div class="info-card"><h3>শুধু এখানেই</h3><p>পুরো পর্ব এই পাতার ভিডিও তালিকায়। পছন্দের গল্প ঘুরে দেখুন।</p></div>
+  <div class="info-card"><h3>সবকিছু ফ্রি</h3><p>সাবস্ক্রিপশন নেই। কার্ড লাগবে না। নাটক ও সিনেমা খোলা আছে।</p></div>
+  <div class="info-card"><h3>প্রতিদিন নতুন</h3><p>রোজ নতুন ভিডিও যোগ হয়। পুরোনো গল্পও তালিকায় থেকে যায়।</p></div>
+</section>
+
+<section>
+  <div class="kicker"><?= e($SITE_NAME) ?> কনটেন্ট</div>
+  <h2>প্রতিদিন নতুন ভিডিও</h2>
+  <p class="section-lead">ক্যাটাগরি ঘুরে দেখুন। পছন্দের ছবি বেছে নিন, যখন খুশি দেখুন।</p>
+  <div class="content-list">
+    <?php foreach(array_slice($VIDEO_CARDS,3) as $card): ?>
+    <a class="content-card" href="<?= e(card_link($card,$APP_DOWNLOAD_URL)) ?>">
+      <img src="<?= e($card["image"]) ?>" alt="<?= e($card["title"]) ?>">
+    </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">শুরু করুন</div>
+  <h2>৩ ধাপে দেখা শুরু</h2>
+  <div class="step"><div class="step-num">০১</div><div><h3>পাতা খুলুন</h3><p>উপরের ভিডিও কার্ডে চাপুন। বড় পর্দায় ছবি দেখা যাবে।</p></div></div>
+  <div class="step"><div class="step-num">০২</div><div><h3>গল্প বেছে নিন</h3><p>নতুন, জনপ্রিয় বা এক্সক্লুসিভ — যেটা ইচ্ছে সেটি খুলুন।</p></div></div>
+  <div class="step"><div class="step-num">০৩</div><div><h3>দেখা চালিয়ে যান</h3><p>হাজারো ভিডিও অপেক্ষা করছে। নিচের তালিকা থেকে পরেরটা দেখুন।</p></div></div>
+</section>
+
+<div class="cta">
+  <div class="small">আর দেরি নয়</div>
+  <h2>এখনই দেখা শুরু করুন</h2>
+  <p>রিল্যাক্সভাবে ফ্রি নাটক, সিনেমা ও শর্ট ভিডিও।</p>
+  <a class="btn" href="<?= e($APP_DOWNLOAD_URL) ?>">ভিডিও দেখুন</a>
+</div>
+</main>
+<footer>১৮+ · ফ্রি স্ট্রিমিং · শুধু ব্রাউজারে দেখা</footer>
+</div>
+<div class="bottom-bar"><a class="btn" href="<?= e($APP_DOWNLOAD_URL) ?>">এখনই দেখুন</a></div>
+</body>
+</html>
